@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Interactive Survey Form Builder</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .question {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            margin: 5px;
+            padding: 8px 12px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+        }
+
+        #jsonOutput {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Interactive Survey Form Builder</h2>
+
+<label>Select Question Type:</label>
+
+<select id="questionType">
+    <option value="text">Text Field</option>
+    <option value="textarea">Text Area</option>
+    <option value="radio">Radio Button</option>
+    <option value="checkbox">Checkbox</option>
+</select>
+
+<button onclick="addQuestion()">Add Question</button>
+<button onclick="exportJSON()">Export JSON</button>
+
+<hr>
+
+<div id="surveyBuilder"></div>
+
+<h3>JSON Export</h3>
+
+<textarea id="jsonOutput" readonly></textarea>
+
+<script>
+
+let surveyQuestions = [];
+
+function addQuestion() {
+
+    const type = document.getElementById("questionType").value;
+
+    const label = prompt("Enter Question:");
+
+    if (!label) {
+        return;
+    }
+
+    const question = {
+        id: Date.now(),
+        type: type,
+        label: label
+    };
+
+    surveyQuestions.push(question);
+
+    renderSurvey();
+}
+
+function deleteQuestion(id) {
+
+    surveyQuestions = surveyQuestions.filter(
+        q => q.id !== id
+    );
+
+    renderSurvey();
+}
+
+function renderSurvey() {
+
+    const container =
+        document.getElementById("surveyBuilder");
+
+    container.innerHTML = "";
+
+    surveyQuestions.forEach(question => {
+
+        const div =
+            document.createElement("div");
+
+        div.className = "question";
+
+        let html =
+            `<label><b>${question.label}</b></label><br><br>`;
+
+        switch(question.type) {
+
+            case "text":
+                html +=
+                `<input type="text"
+                        placeholder="Text Answer">`;
+                break;
+
+            case "textarea":
+                html +=
+                `<textarea
+                  placeholder="Long Answer"></textarea>`;
+                break;
+
+            case "radio":
+                html += `
+                    <input type="radio"> Option 1
+                    <input type="radio"> Option 2
+                `;
+                break;
+
+            case "checkbox":
+                html += `
+                    <input type="checkbox"> Option 1
+                    <input type="checkbox"> Option 2
+                `;
+                break;
+        }
+
+        html += `
+            <br><br>
+            <button onclick="deleteQuestion(${question.id})">
+                Delete
+            </button>
+        `;
+
+        div.innerHTML = html;
+
+        container.appendChild(div);
+    });
+}
+
+function exportJSON() {
+
+    const jsonData =
+        JSON.stringify(
+            surveyQuestions,
+            null,
+            4
+        );
+
+    document.getElementById(
+        "jsonOutput"
+    ).value = jsonData;
+}
+
+</script>
+
+</body>
+</html>
